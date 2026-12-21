@@ -1,0 +1,28 @@
+syntax = "proto3";
+package byx.exchange.v1;
+
+import "amino/amino.proto";
+import "byx/exchange/v1/exchange.proto";
+import "byx/exchange/v1/params.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/exchange/types";
+
+// GenesisState defines the exchange module's genesis state.
+message GenesisState {
+  // params defines all the parameters of the module.
+  Params params = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated Market markets = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated Order orders = 3 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  uint64 next_market_id = 4;
+  uint64 next_order_id = 5;
+}

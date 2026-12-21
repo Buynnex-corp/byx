@@ -1,0 +1,90 @@
+syntax = "proto3";
+package byx.proof.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "byx/proof/v1/proof.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/proof/types";
+
+// Query defines the gRPC querier service.
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/byx/proof/v1/params";
+  }
+  // Issuer returns an issuer, its attestations and the level valid at the current block.
+  rpc Issuer(QueryIssuerRequest) returns (QueryIssuerResponse) {
+    option (google.api.http).get = "/byx/proof/v1/issuers/{id}";
+  }
+  // Batch returns a batch by id.
+  rpc Batch(QueryBatchRequest) returns (QueryBatchResponse) {
+    option (google.api.http).get = "/byx/proof/v1/batches/{id}";
+  }
+  // BatchByRoot finds the batch of an issuer by its Merkle root (lowercase hex).
+  rpc BatchByRoot(QueryBatchByRootRequest) returns (QueryBatchResponse) {
+    option (google.api.http).get = "/byx/proof/v1/issuers/{issuer_id}/batches/{root_hex}";
+  }
+  // Batches lists the batches of an issuer.
+  rpc Batches(QueryBatchesRequest) returns (QueryBatchesResponse) {
+    option (google.api.http).get = "/byx/proof/v1/issuers/{issuer_id}/batches";
+  }
+  // StatusList returns the current version of a status list.
+  rpc StatusList(QueryStatusListRequest) returns (QueryStatusListResponse) {
+    option (google.api.http).get = "/byx/proof/v1/issuers/{issuer_id}/status_lists/{list_id}";
+  }
+}
+
+// QueryParamsRequest is the request type for Query/Params.
+message QueryParamsRequest {}
+// QueryParamsResponse is the response type for Query/Params.
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+// QueryIssuerRequest is the request type for Query/Issuer.
+message QueryIssuerRequest {
+  uint64 id = 1;
+}
+// QueryIssuerResponse is the response type for Query/Issuer.
+message QueryIssuerResponse {
+  Issuer issuer = 1 [(gogoproto.nullable) = false];
+  repeated Attestation attestations = 2 [(gogoproto.nullable) = false];
+  // Highest unexpired level from a currently accredited attester; 0 if none.
+  uint32 level = 3;
+}
+// QueryBatchRequest is the request type for Query/Batch.
+message QueryBatchRequest {
+  uint64 id = 1;
+}
+// QueryBatchResponse is the response type for Query/Batch and Query/BatchByRoot.
+message QueryBatchResponse {
+  Batch batch = 1 [(gogoproto.nullable) = false];
+  // True while the batch lies in a suspect interval and was not reconfirmed.
+  bool under_review = 2;
+}
+// QueryBatchByRootRequest is the request type for Query/BatchByRoot.
+message QueryBatchByRootRequest {
+  uint64 issuer_id = 1;
+  string root_hex = 2;
+}
+// QueryBatchesRequest is the request type for Query/Batches.
+message QueryBatchesRequest {
+  uint64 issuer_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+// QueryBatchesResponse is the response type for Query/Batches.
+message QueryBatchesResponse {
+  repeated Batch batches = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+// QueryStatusListRequest is the request type for Query/StatusList.
+message QueryStatusListRequest {
+  uint64 issuer_id = 1;
+  uint64 list_id = 2;
+}
+// QueryStatusListResponse is the response type for Query/StatusList.
+message QueryStatusListResponse {
+  StatusList status_list = 1 [(gogoproto.nullable) = false];
+}

@@ -1,0 +1,77 @@
+syntax = "proto3";
+package byx.proof.v1;
+
+import "gogoproto/gogo.proto";
+import "cosmos_proto/cosmos.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/proof/types";
+
+// Nothing in this module may hold personal data, product, price, order number, free text or URL.
+
+// Params defines the module parameters.
+message Params {
+  option (gogoproto.equal) = true;
+  // Accounts accredited by governance to attest issuers. An issuer never sets its own level.
+  repeated string attesters = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// IssuerKey is a P-256 key that signs credentials. It never moves money.
+message IssuerKey {
+  // SHA-256 of the 33-byte compressed public key, lowercase hex.
+  string key_id = 1;
+  bytes public_key = 2;
+  // First height at which a batch may name this key.
+  int64 from_height = 3;
+  // Last height at which a batch may name this key; 0 while the key is open.
+  int64 to_height = 4;
+  // First height under suspicion; 0 when the key was never reported. The interval ends at to_height.
+  int64 suspect_from_height = 5;
+}
+
+// Issuer is who signs credentials.
+message Issuer {
+  uint64 id = 1;
+  // Manages keys and operator. Meant to stay offline.
+  string controller = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // Day-to-day account: only anchors batches and publishes status lists.
+  string operator = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // Controller proposed by the current one, waiting for acceptance.
+  string pending_controller = 4 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  repeated IssuerKey keys = 5 [(gogoproto.nullable) = false];
+  int64 created_height = 6;
+}
+
+// Attestation is the level that an accredited attester gives to an issuer.
+message Attestation {
+  uint64 issuer_id = 1;
+  string attester = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // 1: domain and contact verified. 2: company verified. 3: audited.
+  uint32 level = 3;
+  int64 expires_at_unix = 4;
+  int64 height = 5;
+}
+
+// Batch anchors the Merkle root of a fixed-size set of credentials. It does not say how many are real.
+message Batch {
+  uint64 id = 1;
+  uint64 issuer_id = 2;
+  string key_id = 3;
+  bytes root = 4;
+  bytes schema_hash = 5;
+  int64 height = 6;
+  // Time of the block that confirmed the batch. It is neither the sale time nor the issue time.
+  int64 time_unix = 7;
+  // Height at which the controller confirmed a batch that fell inside a suspect interval; 0 if never.
+  int64 reconfirmed_height = 8;
+}
+
+// StatusList points to the current version of an off-chain W3C Bitstring Status List.
+message StatusList {
+  uint64 issuer_id = 1;
+  uint64 list_id = 2;
+  uint64 version = 3;
+  // SHA-256 of the exact bytes of the published list.
+  bytes hash = 4;
+  int64 height = 5;
+  int64 time_unix = 6;
+}

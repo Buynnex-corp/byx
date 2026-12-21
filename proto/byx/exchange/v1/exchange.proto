@@ -1,0 +1,56 @@
+syntax = "proto3";
+package byx.exchange.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/exchange/types";
+
+// Side is the side of an order.
+enum Side {
+  option (gogoproto.goproto_enum_prefix) = true;
+  SIDE_UNSPECIFIED = 0;
+  // BUY gasta a moeda de cotação (quote) para receber a base.
+  SIDE_BUY = 1;
+  // SELL entrega a base para receber a cotação.
+  SIDE_SELL = 2;
+}
+
+// Market is one trading pair of the on-chain order book.
+message Market {
+  uint64 id = 1;
+  // Moeda negociada (ex.: ubyx).
+  string base_denom = 2;
+  // Moeda de preço (ex.: utusdc na devnet).
+  string quote_denom = 3;
+  // Quantidade mínima e passo da quantidade, em unidades da base.
+  uint64 lot_size = 4;
+  // Passo do preço, em unidades da cotação por price_scale unidades da base.
+  uint64 tick_size = 5;
+  // Unidades da base às quais o preço se refere (10^expoente da base: 1000000 para ubyx). notional = quantidade × preço / price_scale.
+  uint64 price_scale = 6;
+  // Valor mínimo de uma ordem, em unidades da cotação.
+  uint64 min_notional = 7;
+  bool enabled = 8;
+}
+
+// Order is a resting limit order. Its funds are held by the module account.
+message Order {
+  uint64 id = 1;
+  uint64 market_id = 2;
+  string owner = 3;
+  Side side = 4;
+  // Preço limite, em unidades da cotação por price_scale unidades da base.
+  uint64 price = 5;
+  // Quantidade original e quanto falta, em unidades da base.
+  uint64 quantity = 6;
+  uint64 remaining = 7;
+  int64 created_height = 8;
+}
+
+// BookLevel is one aggregated price level of a side of the book.
+message BookLevel {
+  uint64 price = 1;
+  uint64 quantity = 2;
+  uint32 orders = 3;
+}

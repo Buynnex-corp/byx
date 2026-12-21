@@ -1,0 +1,22 @@
+syntax = "proto3";
+package byx.lojas.v1;
+
+option go_package = "byx/x/lojas/types";
+
+// Merchant defines the Merchant message.
+message Merchant {
+  uint64 id = 1;
+  string nome = 2;
+  string endereco = 3;
+  reserved 4, 5;
+  // Saldo em ubyx da conta do dono em x/bank, preenchido na consulta. O valor gravado não é usado.
+  string saldo = 6;
+  string creator = 7;
+  string operator_address = 8;
+  string kyc_ref = 9;
+  string document_hash = 10;
+  // Só a autoridade do módulo aprova, rejeita ou suspende; o lojista não escolhe o próprio estado.
+  string kyc_status = 11;
+  // Soma histórica em ubyx dos pedidos pagos. Não é saldo: não diminui quando o dono gasta.
+  string total_recebido_ubyx = 12;
+}

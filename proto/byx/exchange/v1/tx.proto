@@ -1,0 +1,112 @@
+syntax = "proto3";
+package byx.exchange.v1;
+
+import "amino/amino.proto";
+import "byx/exchange/v1/exchange.proto";
+import "byx/exchange/v1/params.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/exchange/types";
+
+// Msg defines the Msg service.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // UpdateParams defines a (governance) operation for updating the module parameters.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+  // CreateMarket abre um par novo (só a autoridade do módulo, governança por padrão).
+  rpc CreateMarket(MsgCreateMarket) returns (MsgCreateMarketResponse);
+  // SetMarketEnabled liga ou desliga novas ordens num par (só a autoridade). Cancelar continua possível.
+  rpc SetMarketEnabled(MsgSetMarketEnabled) returns (MsgSetMarketEnabledResponse);
+  // PlaceLimitOrder coloca uma ordem limitada: executa contra o livro no preço das ordens que já estavam lá e deixa o resto aberto.
+  rpc PlaceLimitOrder(MsgPlaceLimitOrder) returns (MsgPlaceLimitOrderResponse);
+  // CancelOrder cancela uma ordem aberta do próprio dono e devolve o que estava reservado.
+  rpc CancelOrder(MsgCancelOrder) returns (MsgCancelOrderResponse);
+}
+
+// MsgUpdateParams is the Msg/UpdateParams request type.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "byx/x/exchange/MsgUpdateParams";
+
+  // authority is the address that controls the module (defaults to x/gov unless overwritten).
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  // params defines the module parameters to update.
+  //
+  // NOTE: All parameters must be supplied.
+  Params params = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgUpdateParamsResponse defines the response structure for executing a
+// MsgUpdateParams message.
+message MsgUpdateParamsResponse {}
+
+// MsgCreateMarket opens a new pair.
+message MsgCreateMarket {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "byx/x/exchange/MsgCreateMarket";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string base_denom = 2;
+  string quote_denom = 3;
+  uint64 lot_size = 4;
+  uint64 tick_size = 5;
+  uint64 price_scale = 6;
+  uint64 min_notional = 7;
+}
+
+// MsgCreateMarketResponse returns the new market id.
+message MsgCreateMarketResponse {
+  uint64 market_id = 1;
+}
+
+// MsgSetMarketEnabled turns a market on or off.
+message MsgSetMarketEnabled {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "byx/x/exchange/MsgSetMarketEnabled";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 market_id = 2;
+  bool enabled = 3;
+}
+
+// MsgSetMarketEnabledResponse is empty.
+message MsgSetMarketEnabledResponse {}
+
+// MsgPlaceLimitOrder places a limit order.
+message MsgPlaceLimitOrder {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "byx/x/exchange/MsgPlaceLimitOrder";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 market_id = 2;
+  Side side = 3;
+  uint64 price = 4;
+  uint64 quantity = 5;
+}
+
+// MsgPlaceLimitOrderResponse tells what happened right away.
+message MsgPlaceLimitOrderResponse {
+  // 0 quando a ordem executou por inteiro e não ficou no livro.
+  uint64 order_id = 1;
+  uint64 filled = 2;
+  uint64 remaining = 3;
+}
+
+// MsgCancelOrder cancels an open order.
+message MsgCancelOrder {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "byx/x/exchange/MsgCancelOrder";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 order_id = 2;
+}
+
+// MsgCancelOrderResponse is empty.
+message MsgCancelOrderResponse {}

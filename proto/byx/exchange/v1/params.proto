@@ -1,0 +1,22 @@
+syntax = "proto3";
+package byx.exchange.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/exchange/types";
+
+// Params defines the parameters for the module.
+message Params {
+  option (amino.name) = "byx/x/exchange/Params";
+  option (gogoproto.equal) = true;
+
+  // Taxa do tomador (quem executa contra o livro), em centésimos de 1% (10 = 0,10%). Cobrada sobre o que o tomador recebe.
+  uint32 taker_fee_bps = 1;
+  // Taxa do formador (a ordem que já estava no livro), em centésimos de 1%.
+  uint32 maker_fee_bps = 2;
+  // Máximo de execuções por mensagem (limita o gás); o resto da ordem fica no livro.
+  uint32 max_fills_per_order = 3;
+  // Máximo de ordens abertas por conta (protege o estado contra spam).
+  uint32 max_open_orders_per_owner = 4;
+}

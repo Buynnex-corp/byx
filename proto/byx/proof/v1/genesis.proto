@@ -1,0 +1,20 @@
+syntax = "proto3";
+package byx.proof.v1;
+
+import "amino/amino.proto";
+import "gogoproto/gogo.proto";
+import "byx/proof/v1/proof.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/proof/types";
+
+// GenesisState defines the proof module's genesis state.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Issuer issuers = 2 [(gogoproto.nullable) = false];
+  repeated Attestation attestations = 3 [(gogoproto.nullable) = false];
+  repeated Batch batches = 4 [(gogoproto.nullable) = false];
+  repeated StatusList status_lists = 5 [(gogoproto.nullable) = false];
+  // Next ids to be given; ids start at 1.
+  uint64 next_issuer_id = 6;
+  uint64 next_batch_id = 7;
+}

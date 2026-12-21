@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/buynnex-corp/byx/security/advisories/new
+    about: Do not report security problems in public issues.
+  - name: Project documentation
+    url: https://buynnex.org/docs/
+    about: Status, decisions and whitepaper (in Portuguese).

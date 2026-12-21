@@ -1,0 +1,28 @@
+# Build output
+/build/
+/bin/
+/release/
+*.test
+*.out
+
+# Local configuration, keys and node data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.db
+*.sqlite
+*.log
+.byx*/
+**/config/priv_validator_key.json
+**/config/node_key.json
+**/config/addrbook.json
+**/data/priv_validator_state.json
+/data/
+
+# Editors and system files
+.idea/
+.vscode/
+.DS_Store

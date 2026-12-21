@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package byx.lojas.v1;
+
+import "amino/amino.proto";
+import "byx/lojas/v1/merchant.proto";
+import "byx/lojas/v1/params.proto";
+import "byx/lojas/v1/sale.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "byx/x/lojas/types";
+
+// GenesisState defines the lojas module's genesis state.
+message GenesisState {
+  // params defines all the parameters of the module.
+  Params params = 1 [
+    (gogoproto.nullable) = false];
+  repeated Merchant merchant_list = 2 [(gogoproto.nullable) = false];
+  uint64 merchant_count = 3;
+  repeated MerchantRequest merchant_requests = 4 [(gogoproto.nullable) = false];
+  repeated Sale sales = 5 [(gogoproto.nullable) = false];
+  uint64 sales_count = 6;
+  repeated DailyCashback daily_cashback = 7 [(gogoproto.nullable) = false];
+  repeated DeletedMerchant deleted_merchants = 8 [(gogoproto.nullable) = false];
+}
+
+// DailyCashback preserves the anti-abuse counters across exports. loja_id 0 is the network-wide total.
+message DailyCashback {
+  uint64 loja_id = 1;
+  uint64 day = 2;
+  uint64 total_ubyx = 3;
+}
+
+// DeletedMerchant remembers who owned a removed merchant, so its certificates can still be revoked.
+message DeletedMerchant {
+  uint64 id = 1;
+  string owner = 2;
+}
+
+// MerchantRequest preserves committed creation requests across genesis exports.
+message MerchantRequest {
+  string creator = 1;
+  string request_id = 2;
+  uint64 merchant_id = 3;
+  string payload_sha256 = 4;
+}

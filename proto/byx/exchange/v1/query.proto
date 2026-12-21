@@ -1,0 +1,105 @@
+syntax = "proto3";
+package byx.exchange.v1;
+
+import "amino/amino.proto";
+import "byx/exchange/v1/exchange.proto";
+import "byx/exchange/v1/params.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/buynnex-corp/byx/x/exchange/types";
+
+// Query defines the gRPC querier service.
+service Query {
+  // Parameters queries the parameters of the module.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/byx/exchange/v1/params";
+  }
+  // Markets lists every pair.
+  rpc Markets(QueryMarketsRequest) returns (QueryMarketsResponse) {
+    option (google.api.http).get = "/byx/exchange/v1/markets";
+  }
+  // Order returns one open order.
+  rpc Order(QueryOrderRequest) returns (QueryOrderResponse) {
+    option (google.api.http).get = "/byx/exchange/v1/orders/{order_id}";
+  }
+  // OrdersByOwner lists the open orders of an account.
+  rpc OrdersByOwner(QueryOrdersByOwnerRequest) returns (QueryOrdersByOwnerResponse) {
+    option (google.api.http).get = "/byx/exchange/v1/owners/{owner}/orders";
+  }
+  // Book returns the aggregated price levels of a market (best first).
+  rpc Book(QueryBookRequest) returns (QueryBookResponse) {
+    option (google.api.http).get = "/byx/exchange/v1/markets/{market_id}/book";
+  }
+}
+
+// QueryParamsRequest is request type for the Query/Params RPC method.
+message QueryParamsRequest {}
+
+// QueryParamsResponse is response type for the Query/Params RPC method.
+message QueryParamsResponse {
+  // params holds all the parameters of this module.
+  Params params = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// QueryMarketsRequest has no fields.
+message QueryMarketsRequest {}
+
+// QueryMarketsResponse lists the markets.
+message QueryMarketsResponse {
+  repeated Market markets = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// QueryOrderRequest asks for one order.
+message QueryOrderRequest {
+  uint64 order_id = 1;
+}
+
+// QueryOrderResponse returns it.
+message QueryOrderResponse {
+  Order order = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// QueryOrdersByOwnerRequest asks for the open orders of an owner.
+message QueryOrdersByOwnerRequest {
+  string owner = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// QueryOrdersByOwnerResponse lists them.
+message QueryOrdersByOwnerResponse {
+  repeated Order orders = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+// QueryBookRequest asks for the book of a market.
+message QueryBookRequest {
+  uint64 market_id = 1;
+  // Níveis por lado (padrão 20, máximo 100).
+  uint32 depth = 2;
+}
+
+// QueryBookResponse returns bids (highest first) and asks (lowest first).
+message QueryBookResponse {
+  repeated BookLevel bids = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated BookLevel asks = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
