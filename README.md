@@ -164,6 +164,7 @@ There are no instructions for joining a network, because no public network exist
 - [Contributing](CONTRIBUTING.md) · [Documentation index](docs/README.md) · [Modules](docs/modules.md) · [Development guide](docs/development.md) · [Testing](docs/testing.md) · [Changelog](CHANGELOG.md)
 - Questions and bug reports: GitHub issues. There is no guaranteed response time.
 - Security problems: do **not** open a public issue with details. See [SECURITY.md](SECURITY.md).
+- For website security or privacy, contact [security@buynnex.com](mailto:security@buynnex.com).
 
 ## License
 

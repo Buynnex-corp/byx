@@ -162,6 +162,7 @@ Não há instruções para entrar em uma rede, porque não existe rede pública.
 - [Como contribuir](CONTRIBUTING.md) · [Índice da documentação](docs/README.md) · [Módulos](docs/modules.md) · [Guia de desenvolvimento](docs/development.md) · [Testes](docs/testing.md) · [Histórico de mudanças](CHANGELOG.md) (em inglês)
 - Dúvidas e erros: issues do GitHub. Não há prazo de resposta garantido.
 - Problemas de segurança: **não** abra issue pública com detalhes. Veja [SECURITY.md](SECURITY.md).
+- Para segurança ou privacidade do site, escreva para [security@buynnex.com](mailto:security@buynnex.com).
 
 ## Licença
 
