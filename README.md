@@ -80,7 +80,7 @@ flowchart TB
 - Go 1.21 or newer. [`go.mod`](go.mod) pins the toolchain `go1.26.12`, which Go downloads automatically unless `GOTOOLCHAIN=local` is set.
 - Network access the first time, to download Go modules.
 
-Verified on macOS 26.5 (Intel, `amd64`) and Linux (Debian, `amd64`). Apple Silicon and Linux on `arm64` cross-compile but their tests have not been run.
+Verified on macOS 26.5 (Intel, `amd64`) and Linux (Debian, `amd64`), and in CI on Ubuntu 24.04 (`amd64`) and macOS 15 (Apple Silicon). Linux on `arm64` cross-compiles, but its tests have not been run.
 
 ### Build
 

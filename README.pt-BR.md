@@ -78,7 +78,7 @@ flowchart TB
 - Go 1.21 ou mais novo. O [`go.mod`](go.mod) fixa a ferramenta `go1.26.12`, que o Go baixa sozinho, a menos que `GOTOOLCHAIN=local` esteja definido.
 - Rede na primeira vez, para baixar os módulos Go.
 
-Verificado em macOS 26.5 (Intel, `amd64`) e Linux (Debian, `amd64`). Apple Silicon e Linux em `arm64` compilam por compilação cruzada, mas os testes não foram executados neles.
+Verificado em macOS 26.5 (Intel, `amd64`) e Linux (Debian, `amd64`), e na integração contínua em Ubuntu 24.04 (`amd64`) e macOS 15 (Apple Silicon). Linux em `arm64` compila por compilação cruzada, mas os testes não foram executados nele.
 
 ### Compilar
 

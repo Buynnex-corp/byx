@@ -6,7 +6,8 @@ import (
 )
 
 const (
-	// DefaultIssueFeeByx is the default issuance fee in byx (development value).
+	// DefaultIssueFeeByx is the default issuance fee, charged in ubyx, the base unit
+	// (1 BYX = 1,000,000 ubyx), despite the identifier name. Development value.
 	DefaultIssueFeeByx uint64 = 1499
 )
 
